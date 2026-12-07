@@ -20,6 +20,15 @@ option(HFT_ENABLE_SANITIZERS "Build with AddressSanitizer and UBSan" OFF)
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(CompilerWarnings)
 
+# Core domain library (header-only for now; becomes a static library once
+# order book / matching sources are added).
+add_library(hft_core INTERFACE)
+add_library(hft::core ALIAS hft_core)
+target_include_directories(hft_core INTERFACE
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
+target_compile_features(hft_core INTERFACE cxx_std_20)
+
 add_executable(hft_sim src/main.cpp)
+target_link_libraries(hft_sim PRIVATE hft::core)
 hft_set_warnings(hft_sim)
 hft_enable_sanitizers(hft_sim)
