@@ -30,9 +30,46 @@ cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
 cmake --build build -j
 ```
 
+Run the tests:
+
+```sh
+ctest --preset debug          # or: ctest --test-dir build-debug --output-on-failure
+cmake --preset asan && cmake --build --preset asan -j && ctest --preset asan
+```
+
+GoogleTest v1.15.2 is fetched automatically at configure time (pinned by SHA-256).
+
 | Option | Default | Meaning |
 |---|---|---|
 | `HFT_WARNINGS_AS_ERRORS` | `ON` | Strict warning set (`-Wall -Wextra -Wpedantic -Wconversion ...`) is fatal |
 | `HFT_ENABLE_SANITIZERS` | `OFF` | AddressSanitizer + UBSan (used by the `asan` preset) |
+| `HFT_BUILD_TESTS` | `ON` | Build unit tests |
 
 Sanitizer builds are for correctness checking only; never use them for performance numbers.
+
+## Domain model
+
+Prices are integer **ticks**, never floating point; quantities are integer units.
+See [ADR 0002](docs/decisions/0002-integer-price-ticks.md). Orders are validated
+with the non-throwing `hft::check_order()` (returns `hft::OrderError`) or the
+throwing `hft::validate_order()` used at API boundaries.
+
+## Layout
+
+```
+include/hft/   public headers (types, order, trade, events)
+src/           simulator executable
+tests/unit/    GoogleTest unit tests
+docs/          architecture decisions
+cmake/         warning and sanitizer helpers
+```
+
+## Status
+
+| Milestone | Scope | State |
+|---|---|---|
+| A — Foundation | build system, domain types, validation tests | done |
+| B — Correct order book | price levels, matching, cancellation, invariants | next |
+| C — Full simulator | replay, risk, execution reports, strategy, P&L | planned |
+| D — Measurement | metrics, benchmarks, profiling | planned |
+| E — Engineering quality | CI, sanitizers, randomized tests, docs, v1.0 | planned |

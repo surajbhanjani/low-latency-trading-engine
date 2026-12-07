@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.25)
 
 project(hft_engine
     VERSION 0.1.0
@@ -16,6 +16,7 @@ endif()
 
 option(HFT_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" ON)
 option(HFT_ENABLE_SANITIZERS "Build with AddressSanitizer and UBSan" OFF)
+option(HFT_BUILD_TESTS "Build unit tests (fetches GoogleTest)" ON)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(CompilerWarnings)
@@ -32,3 +33,8 @@ add_executable(hft_sim src/main.cpp)
 target_link_libraries(hft_sim PRIVATE hft::core)
 hft_set_warnings(hft_sim)
 hft_enable_sanitizers(hft_sim)
+
+if(HFT_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()
