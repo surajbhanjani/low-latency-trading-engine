@@ -15,8 +15,24 @@ benchmarking.
 
 ## Build
 
+Using presets (`debug`, `release`, `asan`):
+
+```sh
+cmake --preset debug
+cmake --build --preset debug -j
+./build-debug/hft_sim
+```
+
+Or without presets:
+
 ```sh
 cmake -S . -B build -DCMAKE_BUILD_TYPE=Debug
 cmake --build build -j
-./build/hft_sim
 ```
+
+| Option | Default | Meaning |
+|---|---|---|
+| `HFT_WARNINGS_AS_ERRORS` | `ON` | Strict warning set (`-Wall -Wextra -Wpedantic -Wconversion ...`) is fatal |
+| `HFT_ENABLE_SANITIZERS` | `OFF` | AddressSanitizer + UBSan (used by the `asan` preset) |
+
+Sanitizer builds are for correctness checking only; never use them for performance numbers.
