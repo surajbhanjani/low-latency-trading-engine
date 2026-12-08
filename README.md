@@ -54,11 +54,23 @@ See [ADR 0002](docs/decisions/0002-integer-price-ticks.md). Orders are validated
 with the non-throwing `hft::check_order()` (returns `hft::OrderError`) or the
 throwing `hft::validate_order()` used at API boundaries.
 
+## Order book
+
+One `MatchingEngine` is bound to a single instrument. Bids are ordered highest
+price first, asks lowest first, and each price level is a FIFO queue. A
+crossing order executes at the resting order's price; any unfilled remainder
+rests. Cancel removes one live order and leaves the relative order of the
+others unchanged. Accepted order ids are unique for the life of the engine.
+See [ADR 0003](docs/decisions/0003-price-time-order-book.md).
+
+Debug builds check book invariants after every mutation. The unit tests check
+them after every step, including in Release builds.
+
 ## Layout
 
 ```
-include/hft/   public headers (types, order, trade, events)
-src/           simulator executable
+include/hft/   public headers (types, order, trade, events, order book, matching)
+src/           order book, matching engine, simulator executable
 tests/unit/    GoogleTest unit tests
 docs/          architecture decisions
 cmake/         warning and sanitizer helpers
@@ -69,7 +81,7 @@ cmake/         warning and sanitizer helpers
 | Milestone | Scope | State |
 |---|---|---|
 | A — Foundation | build system, domain types, validation tests | done |
-| B — Correct order book | price levels, matching, cancellation, invariants | next |
-| C — Full simulator | replay, risk, execution reports, strategy, P&L | planned |
+| B — Correct order book | price levels, matching, cancellation, invariants | done |
+| C — Full simulator | replay, risk, execution events, strategy, P&L | next |
 | D — Measurement | metrics, benchmarks, profiling | planned |
 | E — Engineering quality | CI, sanitizers, randomized tests, docs, v1.0 | planned |

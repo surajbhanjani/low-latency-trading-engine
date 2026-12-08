@@ -25,7 +25,9 @@ include(GoogleTest)
 add_executable(hft_unit_tests
     unit/types_test.cpp
     unit/order_validation_test.cpp
-    unit/events_test.cpp)
+    unit/events_test.cpp
+    unit/order_book_test.cpp
+    unit/matching_engine_test.cpp)
 target_link_libraries(hft_unit_tests PRIVATE hft::core GTest::gtest_main)
 hft_set_warnings(hft_unit_tests)
 hft_enable_sanitizers(hft_unit_tests)

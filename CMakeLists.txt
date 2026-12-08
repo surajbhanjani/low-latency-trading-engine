@@ -21,13 +21,17 @@ option(HFT_BUILD_TESTS "Build unit tests (fetches GoogleTest)" ON)
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 include(CompilerWarnings)
 
-# Core domain library (header-only for now; becomes a static library once
-# order book / matching sources are added).
-add_library(hft_core INTERFACE)
+# Core domain library. Headers stay under include/hft; the book and matcher
+# are compiled once and linked into the simulator and the tests.
+add_library(hft_core STATIC
+    src/order_book.cpp
+    src/matching_engine.cpp)
 add_library(hft::core ALIAS hft_core)
-target_include_directories(hft_core INTERFACE
+target_include_directories(hft_core PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)
-target_compile_features(hft_core INTERFACE cxx_std_20)
+target_compile_features(hft_core PUBLIC cxx_std_20)
+hft_set_warnings(hft_core)
+hft_enable_sanitizers(hft_core)
 
 add_executable(hft_sim src/main.cpp)
 target_link_libraries(hft_sim PRIVATE hft::core)
