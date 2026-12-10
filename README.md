@@ -66,11 +66,19 @@ See [ADR 0003](docs/decisions/0003-price-time-order-book.md).
 Debug builds check book invariants after every mutation. The unit tests check
 them after every step, including in Release builds.
 
+## Replay
+
+`replay` feeds `NewOrder` and `Cancel` events into a `MatchingEngine` in
+sequence order. Timestamps are a simulated clock and do not affect matching.
+The same input produces the same trades and the same `live_orders()` snapshot.
+The byte log (`event_log.hpp`) is little-endian with an explicit width for
+every field. See [ADR 0004](docs/decisions/0004-deterministic-replay.md).
+
 ## Layout
 
 ```
-include/hft/   public headers (types, order, trade, events, order book, matching)
-src/           order book, matching engine, simulator executable
+include/hft/   public headers (types, order, trade, events, book, matching, replay)
+src/           order book, matching engine, replay, simulator executable
 tests/unit/    GoogleTest unit tests
 docs/          architecture decisions
 cmake/         warning and sanitizer helpers
@@ -82,6 +90,6 @@ cmake/         warning and sanitizer helpers
 |---|---|---|
 | A — Foundation | build system, domain types, validation tests | done |
 | B — Correct order book | price levels, matching, cancellation, invariants | done |
-| C — Full simulator | replay, risk, execution events, strategy, P&L | next |
+| C — Full simulator | replay done; risk, execution events, strategy, P&L still to do | in progress |
 | D — Measurement | metrics, benchmarks, profiling | planned |
 | E — Engineering quality | CI, sanitizers, randomized tests, docs, v1.0 | planned |

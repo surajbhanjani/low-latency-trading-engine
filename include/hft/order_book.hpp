@@ -31,6 +31,8 @@ struct RestingOrder {
     Price price{};
     Quantity remaining{};
     Sequence sequence{};
+
+    friend bool operator==(const RestingOrder&, const RestingOrder&) = default;
 };
 
 enum class AddResult : std::uint8_t {
@@ -120,6 +122,10 @@ public:
 
     // Front of the queue is the oldest order at this price. Empty if none.
     [[nodiscard]] std::vector<OrderId> ids_at(Side side, Price price) const;
+
+    // Bids from highest price to lowest, then asks from lowest to highest.
+    // Each level is oldest first. The order is deterministic for replay diffs.
+    [[nodiscard]] std::vector<RestingOrder> live_orders() const;
 
     [[nodiscard]] BookInvariant invariants() const noexcept;
 

@@ -25,7 +25,9 @@ include(CompilerWarnings)
 # are compiled once and linked into the simulator and the tests.
 add_library(hft_core STATIC
     src/order_book.cpp
-    src/matching_engine.cpp)
+    src/matching_engine.cpp
+    src/event_source.cpp
+    src/event_log.cpp)
 add_library(hft::core ALIAS hft_core)
 target_include_directories(hft_core PUBLIC
     $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>)

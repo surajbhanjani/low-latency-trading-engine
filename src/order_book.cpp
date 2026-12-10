@@ -289,4 +289,19 @@ std::vector<OrderId> OrderBook::ids_at(Side side, Price price) const {
     return ids;
 }
 
+std::vector<RestingOrder> OrderBook::live_orders() const {
+    std::vector<RestingOrder> orders;
+    orders.reserve(index_.size());
+    const auto append = [&](const auto& levels) {
+        for (const auto& entry : levels) {
+            for (const RestingOrder& resting : entry.second) {
+                orders.push_back(resting);
+            }
+        }
+    };
+    append(bids_);
+    append(asks_);
+    return orders;
+}
+
 }  // namespace hft
